@@ -1,0 +1,242 @@
+@property --a {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Conteneur : barre flottante centrée en haut */
+.wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 14px 16px 0;
+}
+
+.bar {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1152px;
+  padding: 8px 12px 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow:
+    0 14px 40px -14px rgba(109, 40, 217, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.bar[data-scrolled="true"] {
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 18px 44px -14px rgba(109, 40, 217, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Bordure lumineuse qui tourne */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--a),
+    transparent 0 55%,
+    #a78bfa,
+    #60a5fa,
+    #f6c453,
+    #f472b6,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin 6s linear infinite;
+  pointer-events: none;
+}
+
+/* Halo qui suit la souris */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    200px circle at var(--mx) var(--my),
+    rgba(167, 139, 250, 0.28),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Marque */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+.logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #7c3aed, #3b82f6 60%, #22d3ee);
+  box-shadow: 0 6px 16px -6px rgba(124, 58, 237, 0.7);
+}
+.brandText {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+/* Liens + pastille */
+.links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+}
+.pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #3b82f6 60%, #22d3ee);
+  box-shadow:
+    0 10px 24px -6px rgba(124, 58, 237, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s;
+}
+.link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: #55556a;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.link:hover,
+.link:focus-visible,
+.link[data-active="true"] {
+  color: #fff;
+  outline: none;
+}
+
+/* Badge du panier */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f472b6;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Utilisateur */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: default;
+}
+.who {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+@keyframes spin {
+  to {
+    --a: 360deg;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Mobile */
+@media (max-width: 860px) {
+  .brandText,
+  .who {
+    display: none;
+  }
+  .link {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .bar {
+    border-radius: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::before,
+  .badge {
+    animation: none;
+  }
+  .pill {
+    transition: none;
+  }
+}
