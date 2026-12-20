@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { prisma } from "./prisma";
 import { getStripe } from "./stripe";
 
@@ -31,6 +32,9 @@ export async function cancelPendingOrder(orderId: string) {
 
 // Vérifie l'état du paiement auprès de Stripe (jamais depuis le navigateur)
 export async function syncOrderPayment(sessionId: string) {
+  // Toujours au moment de la requête, jamais pendant le prerender
+  await connection();
+
   const order = await prisma.order.findUnique({
     where: { paymentRef: sessionId },
     include: { items: true },
@@ -42,19 +46,21 @@ export async function syncOrderPayment(sessionId: string) {
   const session = await getStripe().checkout.sessions.retrieve(sessionId);
 
   if (session.payment_status === "paid") {
-    const updated = await prisma.order.updateMany({
-      where: { id: order.id, status: "PENDING" },
-      data: { status: "PAID", paidAt: new Date() },
-    });
-
-    if (updated.count > 0) {
-      await prisma.cartItem.deleteMany({
-        where: {
-          cart: { userId: order.userId },
-          productId: { in: order.items.map((item) => item.productId) },
-        },
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.order.updateMany({
+        where: { id: order.id, status: "PENDING" },
+        data: { status: "PAID", paidAt: new Date() },
       });
-    }
+
+      if (updated.count > 0) {
+        await tx.cartItem.deleteMany({
+          where: {
+            cart: { userId: order.userId },
+            productId: { in: order.items.map((item) => item.productId) },
+          },
+        });
+      }
+    });
 
     return "PAID";
   }
