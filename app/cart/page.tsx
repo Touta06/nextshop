@@ -25,12 +25,7 @@ export default async function CartPage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-10">
-        <ShopHeader
-          title="Mon panier"
-          subtitle="Vérifie tes articles avant de commander."
-          name={user.name}
-          email={user.email}
-        />
+                <ShopHeader user={user} />
 
         {items.length === 0 ? (
           <section className="rounded-2xl border border-border bg-surface p-12 text-center shadow-sm">
